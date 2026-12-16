@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tin Tool - Nhận Key Kích Hoạt</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; }
+    .card { background: #1e293b; border: 1px solid #334155; padding: 28px; border-radius: 14px; text-align: center; max-width: 420px; width: 100%; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+    h2 { margin: 0 0 8px; font-size: 20px; color: #38bdf8; }
+    p { margin: 0 0 18px; font-size: 14px; color: #94a3b8; }
+    .key-box { font-family: monospace; font-size: 20px; font-weight: bold; color: #10b981; background: #0f172a; border: 1px dashed #10b981; padding: 14px; border-radius: 8px; margin-bottom: 18px; word-break: break-all; user-select: all; }
+    button { width: 100%; background: #2563eb; color: #fff; border: none; padding: 12px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    button:hover { background: #1d4ed8; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>TIN TOOL - KEY KÍCH HOẠT</h2>
+    <p>Sao chép mã bên dưới và dán vào cửa sổ tool</p>
+    <div class="key-box" id="keyDisplay">Đang tải key...</div>
+    <button id="copyBtn" onclick="copyKey()">Sao chép Key</button>
+  </div>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const key = params.get("key");
+    const display = document.getElementById("keyDisplay");
+    if (key) {
+      display.innerText = key;
+    } else {
+      display.innerText = "Không tìm thấy mã Key!";
+      display.style.color = "#ef4444";
+      display.style.borderColor = "#ef4444";
+    }
+    function copyKey() {
+      if (!key) return;
+      navigator.clipboard.writeText(key);
+      const btn = document.getElementById("copyBtn");
+      btn.innerText = "Đã sao chép!";
+      btn.style.background = "#059669";
+      setTimeout(() => { btn.innerText = "Sao chép Key"; btn.style.background = "#2563eb"; }, 2000);
+    }
+  </script>
+</body>
+    </html>
