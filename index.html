@@ -1,45 +1,235 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tin Tool - Nhận Key Kích Hoạt</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; }
-    .card { background: #1e293b; border: 1px solid #334155; padding: 28px; border-radius: 14px; text-align: center; max-width: 420px; width: 100%; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
-    h2 { margin: 0 0 8px; font-size: 20px; color: #38bdf8; }
-    p { margin: 0 0 18px; font-size: 14px; color: #94a3b8; }
-    .key-box { font-family: monospace; font-size: 20px; font-weight: bold; color: #10b981; background: #0f172a; border: 1px dashed #10b981; padding: 14px; border-radius: 8px; margin-bottom: 18px; word-break: break-all; user-select: all; }
-    button { width: 100%; background: #2563eb; color: #fff; border: none; padding: 12px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; transition: 0.2s; }
-    button:hover { background: #1d4ed8; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      background-color: #0b1120;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .card {
+      background-color: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 28px 22px;
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+    .title {
+      color: #38bdf8;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      color: #94a3b8;
+      font-size: 13.5px;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+    .duration-badge {
+      display: inline-block;
+      background-color: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #34d399;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    .key-box {
+      background-color: #0f172a;
+      border: 1.5px dashed #10b981;
+      border-radius: 10px;
+      padding: 18px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 64px;
+    }
+    .key-text {
+      color: #34d399;
+      font-family: "Courier New", Courier, monospace;
+      font-weight: 700;
+      font-size: clamp(15px, 4.4vw, 21px);
+      white-space: nowrap;
+      letter-spacing: 0.5px;
+    }
+    .key-error {
+      border-color: #ef4444;
+    }
+    .key-error .key-text {
+      color: #f87171;
+      white-space: normal;
+      font-size: 15px;
+    }
+    .countdown {
+      color: #cbd5e1;
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+    .countdown span {
+      color: #fbbf24;
+      font-weight: 600;
+    }
+    .btn-copy {
+      width: 100%;
+      background-color: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    .btn-copy:hover {
+      background-color: #1d4ed8;
+    }
+    .btn-copy.copied {
+      background-color: #059669;
+    }
   </style>
 </head>
 <body>
   <div class="card">
-    <h2>TIN TOOL - KEY KÍCH HOẠT</h2>
-    <p>Sao chép mã bên dưới và dán vào cửa sổ tool</p>
-    <div class="key-box" id="keyDisplay">Đang tải key...</div>
-    <button id="copyBtn" onclick="copyKey()">Sao chép Key</button>
+    <div class="title">TIN TOOL - KEY KÍCH HOẠT</div>
+    <div class="subtitle">Sao chép mã bên dưới và dán vào cửa sổ tool</div>
+
+    <div class="duration-badge">Thời hạn sử dụng: 24 giờ</div>
+
+    <div class="key-box" id="keyBox">
+      <div class="key-text" id="keyDisplay">Đang tạo mã Key...</div>
+    </div>
+
+    <div class="countdown" id="countdownText">Còn lại: <span>24:00:00</span></div>
+
+    <button class="btn-copy" id="copyBtn" onclick="copyKey()">Sao chép Key</button>
   </div>
+
   <script>
-    const params = new URLSearchParams(window.location.search);
-    const key = params.get("key");
-    const display = document.getElementById("keyDisplay");
-    if (key) {
-      display.innerText = key;
-    } else {
-      display.innerText = "Không tìm thấy mã Key!";
-      display.style.color = "#ef4444";
-      display.style.borderColor = "#ef4444";
+    const STORAGE_KEY = "tintool_free_key_24h";
+    const KEY_DURATION_MS = 24 * 60 * 60 * 1000; // 24 giờ
+    let currentKey = "";
+    let expiresAt = 0;
+
+    async function initKey() {
+      const keyBox = document.getElementById("keyBox");
+      const keyDisplay = document.getElementById("keyDisplay");
+
+      try {
+        // Đọc trực tiếp tệp key.txt trong cùng thư mục
+        const res = await fetch("./key.txt?v=" + Date.now());
+        if (!res.ok) throw new Error("Không tải được key.txt");
+
+        const rawText = await res.text();
+        const validKeys = rawText
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter((line) => line.length > 0);
+
+        if (validKeys.length === 0) {
+          throw new Error("Danh sách key trống");
+        }
+
+        // Kiểm tra xem trình duyệt đã nhận key trong vòng 24h chưa
+        const savedRaw = localStorage.getItem(STORAGE_KEY);
+        let useSaved = false;
+
+        if (savedRaw) {
+          const saved = JSON.parse(savedRaw);
+          if (saved.expiresAt > Date.now() && validKeys.includes(saved.key)) {
+            currentKey = saved.key;
+            expiresAt = saved.expiresAt;
+            useSaved = true;
+          }
+        }
+
+        // Nếu chưa có hoặc đã hết 24h thì bốc ngẫu nhiên 1 key mới
+        if (!useSaved) {
+          currentKey = validKeys[Math.floor(Math.random() * validKeys.length)];
+          expiresAt = Date.now() + KEY_DURATION_MS;
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({ key: currentKey, expiresAt: expiresAt })
+          );
+        }
+
+        keyDisplay.textContent = currentKey;
+        startCountdown();
+      } catch (err) {
+        keyBox.classList.add("key-error");
+        keyDisplay.textContent = "Lỗi tải danh sách Key!";
+        document.getElementById("countdownText").style.display = "none";
+      }
     }
+
+    function startCountdown() {
+      const countdownEl = document.getElementById("countdownText");
+
+      function update() {
+        const diff = expiresAt - Date.now();
+        if (diff <= 0) {
+          localStorage.removeItem(STORAGE_KEY);
+          countdownEl.innerHTML = "Key đã hết hạn 24 giờ. <span>Tải lại trang để lấy key mới!</span>";
+          return;
+        }
+
+        const hours = Math.floor(diff / (1000 * 60 * 60));
+        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+        const pad = (n) => String(n).padStart(2, "0");
+        countdownEl.innerHTML = `Thời gian còn lại: <span>${pad(hours)}:${pad(minutes)}:${pad(seconds)}</span>`;
+      }
+
+      update();
+      setInterval(update, 1000);
+    }
+
     function copyKey() {
-      if (!key) return;
-      navigator.clipboard.writeText(key);
+      if (!currentKey) return;
       const btn = document.getElementById("copyBtn");
-      btn.innerText = "Đã sao chép!";
-      btn.style.background = "#059669";
-      setTimeout(() => { btn.innerText = "Sao chép Key"; btn.style.background = "#2563eb"; }, 2000);
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(currentKey);
+      } else {
+        const temp = document.createElement("textarea");
+        temp.value = currentKey;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+      }
+
+      btn.textContent = "✓ Đã sao chép Key!";
+      btn.classList.add("copied");
+      setTimeout(() => {
+        btn.textContent = "Sao chép Key";
+        btn.classList.remove("copied");
+      }, 2000);
     }
+
+    initKey();
   </script>
 </body>
-    </html>
+</html>
